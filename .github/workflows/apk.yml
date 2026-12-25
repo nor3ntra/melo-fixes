@@ -6,15 +6,19 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
 
 jobs:
   apk:
-    name: Build phone debug APK
+    name: Build and release the phone APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      ANDROID_USER_HOME: /home/runner/.android
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -26,19 +30,30 @@ jobs:
       - name: Install Android SDK platform 37
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
 
-      # The same signing key each run, so a new build installs over the last one.
-      - uses: actions/cache@v4
-        with:
-          path: /home/runner/.android/debug.keystore
-          key: debug-keystore-v1
-
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Build
-        run: ./gradlew :app:assemblePhoneDebug -PmeloTestApplicationId=in.melo.test
+        run: >
+          ./gradlew :app:assemblePhoneDebug
+          -PmeloTestApplicationId=in.melo.test
+          -PmeloUpdateRepository=${{ github.repository }}
+          -PmeloBuildNumber=${{ github.run_number }}
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: melo-apk
-          path: app/build/outputs/apk/phone/debug/*.apk
-          if-no-files-found: error
+      # Android only installs an update signed with the same key as the app, so a release is
+      # published only when the permanent key is there.
+      - name: Sign and release
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "::warning::No SIGNING_KEY secret, so no release was published."
+            exit 0
+          fi
+          out=app/build/outputs/apk/phone/debug
+          version=$(jq -r '.elements[0].versionName' "$out/output-metadata.json")
+          echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/signing.keystore"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
+            --ks "$RUNNER_TEMP/signing.keystore" --ks-pass pass:android --ks-key-alias androiddebugkey \
+            --out "Melo-v$version.apk" "$out/app-phone-debug.apk"
+          gh release create "v$version" "Melo-v$version.apk" --latest \
+            --target "$GITHUB_SHA" --title "Melo $version" --notes "$(git log -1 --format=%s)"
+        env:
+          GH_TOKEN: ${{ github.token }}

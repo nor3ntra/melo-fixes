@@ -50,6 +50,11 @@ android {
         targetSdk = 36
         versionCode = 13
         versionName = "1.6.0"
+        // Numbered builds from CI: each installs over the last, and the in-app updater sees it as newer.
+        providers.gradleProperty("meloBuildNumber").orNull?.toInt()?.let { build ->
+            versionCode = 13 * 10_000 + build
+            versionName = "$versionName.$build"
+        }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // A fork must never offer the upstream APK as an update.
         buildConfigField("String", "UPDATE_REPOSITORY", "\"$updateRepository\"")
