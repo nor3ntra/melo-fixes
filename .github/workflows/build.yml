@@ -1,9 +1,6 @@
 name: Build
 
 on:
-  push:
-    branches: [main]
-    paths-ignore: ["docs/**", "protocol/**", "**.md"]
   pull_request:
     paths-ignore: ["docs/**", "protocol/**", "**.md"]
   workflow_dispatch:
