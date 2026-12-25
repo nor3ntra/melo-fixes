@@ -76,6 +76,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.size.Size
+import `in`.melo.presentation.components.ExpressiveScrollBar
 import `in`.melo.R
 import `in`.melo.ui.theme.MeloStatusBarStyle
 import `in`.melo.presentation.components.SmartImage
@@ -126,6 +127,8 @@ internal fun GoogleDetailPage(
     /** How bright the picture's top is, for the clock over it; null until it has been read. */
     photoLuminance: Float? = null,
     actions: @Composable RowScope.() -> Unit = {},
+    /** The drag handle at the right edge of a long list, once the header has scrolled away. */
+    fastScroll: Boolean = false,
     header: @Composable () -> Unit,
     content: LazyListScope.() -> Unit,
 ) {
@@ -141,16 +144,27 @@ internal fun GoogleDetailPage(
         }
     }
     Box(modifier.fillMaxSize().background(colors.surface)) {
+        val showScrollBar = fastScroll && folded && (listState.canScrollForward || listState.canScrollBackward)
+        val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 top = if (photo) 0.dp else bar,
-                bottom = bottomPadding + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                end = if (showScrollBar) 8.dp else 0.dp,
+                bottom = bottomPadding + navigationBar,
             ),
         ) {
             item(key = "detail_header", contentType = "detail_header") { header() }
             content()
+        }
+        if (showScrollBar) {
+            ExpressiveScrollBar(
+                listState = listState,
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(top = bar + 12.dp, bottom = bottomPadding + navigationBar),
+            )
         }
         val scrolled by remember(listState) { derivedStateOf { listState.canScrollBackward } }
         val clear = photo && !folded

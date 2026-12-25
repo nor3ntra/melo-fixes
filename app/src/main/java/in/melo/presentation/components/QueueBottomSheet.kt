@@ -857,7 +857,7 @@ fun QueueBottomSheet(
                             verticalArrangement = Arrangement.spacedBy(if (google) 0.dp else 2.dp),
                             contentPadding = PaddingValues(
                                 start = 0.dp,
-                                end = 0.dp,
+                                end = if (listState.canScrollForward || listState.canScrollBackward) 26.dp else 0.dp,
                                 bottom = 16.dp
                             )
                         ) {
@@ -1010,6 +1010,20 @@ fun QueueBottomSheet(
                                 }
                                 Spacer(Modifier.height(1.dp))
                             }
+                        }
+
+                        MaterialTheme(
+                            colorScheme = MaterialTheme.colorScheme.copy(
+                                primary = queueInk(0.7f),
+                                secondaryContainer = queueInk(0.08f),
+                            )
+                        ) {
+                            ExpressiveScrollBar(
+                                listState = listState,
+                                modifier = Modifier
+                                    .align(Alignment.CenterEnd)
+                                    .padding(top = 24.dp, end = MeloLayout.Space4, bottom = 14.dp),
+                            )
                         }
                     }
                 }

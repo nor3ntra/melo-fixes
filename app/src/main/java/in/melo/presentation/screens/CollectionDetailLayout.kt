@@ -59,6 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Column
 import `in`.melo.data.Music
 import `in`.melo.data.model.toAlbum
+import `in`.melo.presentation.components.ExpressiveScrollBar
 import `in`.melo.presentation.components.MiniPlayerHeight
 import `in`.melo.ui.theme.LocalMeloDarkTheme
 import `in`.melo.presentation.viewmodel.PlayerViewModel
@@ -94,6 +95,7 @@ internal fun CollectionDetailLayout(
                 onBack = { navController.popBackStack() },
                 bottomPadding = fabBottomPadding + 16.dp,
                 actions = { trailing() },
+                fastScroll = true,
                 header = {
                     `in`.melo.presentation.material.GoogleCoverHeader(
                         item.imageUrl, album.title, album.artist,
@@ -132,6 +134,8 @@ internal fun CollectionDetailLayout(
         val metaLine = listOfNotNull(album.year.takeIf { it > 0 }?.toString(), formatSongCount(count)).joinToString(" · ")
 
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            val showScrollBar = collapseFraction > 0.95f &&
+                (lazyListState.canScrollForward || lazyListState.canScrollBackward)
             val listBackdrop = rememberPageBackdrop(blurAllowed = !settings.disableBlur)
             Box(
                 Modifier
@@ -156,7 +160,7 @@ internal fun CollectionDetailLayout(
                         // Song rows carry their own 16dp inset, so their artwork lines up with the
                         // title and back button; header items add the same gutter themselves.
                         start = 0.dp,
-                        end = 0.dp,
+                        end = if (showScrollBar) 8.dp else 0.dp,
                         bottom = fabBottomPadding + 80.dp,
                     ),
                     verticalArrangement = Arrangement.spacedBy(`in`.melo.presentation.components.listSpacing()),
@@ -195,6 +199,14 @@ internal fun CollectionDetailLayout(
                     }
                     content()
                 }
+            }
+            if (showScrollBar) {
+                ExpressiveScrollBar(
+                    listState = lazyListState,
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .padding(top = minTopBarHeight + 12.dp, bottom = fabBottomPadding + 80.dp),
+                )
             }
             CustomCollapsingTopBar(
                 title = album.title,

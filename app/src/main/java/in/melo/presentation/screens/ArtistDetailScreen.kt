@@ -91,6 +91,7 @@ import `in`.melo.data.MusicKind
 import `in`.melo.data.model.toAlbum
 import `in`.melo.data.model.toArtist
 import `in`.melo.data.model.toSong
+import `in`.melo.presentation.components.ExpressiveScrollBar
 import `in`.melo.presentation.components.MiniPlayerHeight
 import `in`.melo.presentation.components.SmartImage
 import `in`.melo.presentation.components.SongOptionsHost
@@ -251,6 +252,8 @@ fun ArtistDetailScreen(
                         }
                     }
             }
+            val showScrollBar = collapseFraction > 0.95f &&
+                (lazyListState.canScrollForward || lazyListState.canScrollBackward)
             val listBackdrop = rememberPageBackdrop(blurAllowed = !pageSettings.disableBlur)
             val entrance = rememberEntranceRun(lazyListState)
             val menu: @Composable () -> Unit = {
@@ -447,6 +450,7 @@ fun ArtistDetailScreen(
                 photo = true,
                 photoLuminance = pagePalette.topLuminance,
                 actions = { star?.invoke(); menu() },
+                fastScroll = true,
                 header = {
                     `in`.melo.presentation.material.GooglePhotoHeader(artist.effectiveImageUrl?.takeIf(String::isNotBlank), artist.name, artHeight, listeners)
                 },
@@ -473,7 +477,7 @@ fun ArtistDetailScreen(
                     top = 0.dp,
                     // Rows carry their own 16dp inset so artwork lines up with the title.
                     start = 0.dp,
-                    end = 0.dp,
+                    end = if (showScrollBar) 8.dp else 0.dp,
                     bottom = MiniPlayerHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 8.dp
                 ),
             ) {
@@ -497,6 +501,14 @@ fun ArtistDetailScreen(
                 }
                 content()
             }
+            }
+            if (showScrollBar) {
+                ExpressiveScrollBar(
+                    listState = lazyListState,
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .padding(top = minTopBarHeight + 12.dp, bottom = MiniPlayerHeight + 16.dp),
+                )
             }
             CustomCollapsingTopBar(
                 title = artist.name,
