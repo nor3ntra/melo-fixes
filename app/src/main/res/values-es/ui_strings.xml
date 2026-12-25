@@ -366,6 +366,8 @@
     <string name="settings_player_progress_wave">Onda</string>
     <string name="settings_pause_on_volume_zero">Pausar cuando el volumen llega a cero</string>
     <string name="settings_pause_on_volume_zero_desc">Pausa cuando se baja el volumen por completo.</string>
+    <string name="settings_persistent_repeat_subtitle">Mantiene repetir una o repetir todo entre sesiones.</string>
+    <string name="settings_persistent_repeat_title">Mantener modo de repetición</string>
     <string name="settings_persistent_shuffle_subtitle">Mantiene el modo aleatorio activado entre sesiones.</string>
     <string name="settings_persistent_shuffle_title">Mantener aleatorio activado</string>
     <string name="settings_player_theme_title">Colores del reproductor</string>

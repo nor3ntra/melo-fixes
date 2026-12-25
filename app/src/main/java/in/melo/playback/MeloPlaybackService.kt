@@ -153,6 +153,8 @@ class MeloPlaybackService : MediaLibraryService() {
         val standbyDeck = buildPlayer(sources, transitionFilterB, loudnessB, ownsSession = false)
         // One platform session for both, so the equalizer and other effects follow every handoff.
         standbyDeck.audioSessionId = deck.audioSessionId
+        // Before anything listens or connects, so the app, the notification and a car all start with it.
+        deck.repeatMode = RepeatMemory.load(this)
         this.player = deck
         this.spare = standbyDeck
         analyzer = `in`.melo.playback.smart.TrackAnalyzer(this, `in`.melo.playback.smart.AutomixAudioCache(this, youtube.recent))
@@ -261,6 +263,10 @@ class MeloPlaybackService : MediaLibraryService() {
                 if (player.isPlaying && listeningStartedAt != null) finishListeningSegment(restart = true)
             }
         }
+        // On the session's player, which outlives the deck swaps of a blend or an output change.
+        player.addListener(object : androidx.media3.common.Player.Listener {
+            override fun onRepeatModeChanged(repeatMode: Int) = RepeatMemory.save(this@MeloPlaybackService, repeatMode)
+        })
         applyPreload(SettingsStore.get(this).settings.value.preloadUpcomingTracks)
         deck.addAnalyticsListener(PlaybackDiagnostics)
         deck.addAnalyticsListener(outputListener)

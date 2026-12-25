@@ -370,6 +370,8 @@
     <string name="settings_pause_on_volume_zero_desc">Mettre en pause quand le volume est complètement baissé.</string>
     <string name="settings_resume_on_volume_up">Lire quand le volume remonte</string>
     <string name="settings_resume_on_volume_up_desc">Reprendre un morceau mis en pause à volume zéro dès que le volume remonte.</string>
+    <string name="settings_persistent_repeat_subtitle">Conserver la répétition d’un titre ou de tous entre les sessions.</string>
+    <string name="settings_persistent_repeat_title">Mode répétition persistant</string>
     <string name="settings_persistent_shuffle_subtitle">Conserver le mode aléatoire entre les sessions.</string>
     <string name="settings_persistent_shuffle_title">Mode aléatoire persistant</string>
     <string name="settings_player_theme_title">Thème du lecteur</string>

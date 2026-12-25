@@ -92,6 +92,7 @@ data class AppSettings(
     val resumeOnVolumeUp: Boolean = false,
     val resumeOnHeadphones: Boolean = false,
     val persistentShuffle: Boolean = false,
+    val persistentRepeat: Boolean = true,
     val showQueueHistory: Boolean = true,
     /** When a track is chosen on its own, its radio follows it and the queue keeps extending. */
     val autoplaySimilarSongs: Boolean = true,
@@ -273,7 +274,7 @@ data class AppSettings(
         .put("navTabOrder", navTabOrder).put("hiddenNavTabs", hiddenNavTabs)
         .put("podcastsEnabled", podcastsEnabled).put("audiobooksEnabled", audiobooksEnabled).put("keepPlayingInBackground", keepPlayingInBackground)
         .put("pauseOnVolumeZero", pauseOnVolumeZero).put("resumeOnVolumeUp", resumeOnVolumeUp).put("resumeOnHeadphones", resumeOnHeadphones)
-        .put("persistentShuffle", persistentShuffle).put("showQueueHistory", showQueueHistory)
+        .put("persistentShuffle", persistentShuffle).put("persistentRepeat", persistentRepeat).put("showQueueHistory", showQueueHistory)
         .put("autoplaySimilarSongs", autoplaySimilarSongs)
         .put("spotifyAlgorithm", spotifyAlgorithm).put("dontRepeatSuggestions", dontRepeatSuggestions)
         .put("audioCacheLimitMb", audioCacheLimitMb).put("preloadTracks", preloadTracks)
@@ -426,6 +427,7 @@ data class AppSettings(
                 resumeOnVolumeUp = json.optBoolean("resumeOnVolumeUp", d.resumeOnVolumeUp),
                 resumeOnHeadphones = json.optBoolean("resumeOnHeadphones", d.resumeOnHeadphones),
                 persistentShuffle = json.optBoolean("persistentShuffle", d.persistentShuffle),
+                persistentRepeat = json.optBoolean("persistentRepeat", d.persistentRepeat),
                 showQueueHistory = json.optBoolean("showQueueHistory", d.showQueueHistory),
                 autoplaySimilarSongs = json.optBoolean("autoplaySimilarSongs", d.autoplaySimilarSongs),
                 spotifyAlgorithm = json.optBoolean("spotifyAlgorithm", d.spotifyAlgorithm),

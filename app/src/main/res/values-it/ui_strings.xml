@@ -366,6 +366,8 @@
     <string name="settings_player_progress_wave">Onda</string>
     <string name="settings_pause_on_volume_zero">Metti in pausa quando il volume raggiunge zero</string>
     <string name="settings_pause_on_volume_zero_desc">Metti in pausa quando il volume viene abbassato completamente.</string>
+    <string name="settings_persistent_repeat_subtitle">Mantieni la ripetizione di un brano o di tutti tra una sessione e l’altra.</string>
+    <string name="settings_persistent_repeat_title">Mantieni modalità di ripetizione</string>
     <string name="settings_persistent_shuffle_subtitle">Mantieni attiva la riproduzione casuale tra una sessione e l\’altra.</string>
     <string name="settings_persistent_shuffle_title">Mantieni riproduzione casuale</string>
     <string name="settings_player_theme_title">Colori del lettore</string>
